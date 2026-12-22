@@ -1,14 +1,14 @@
-"""The mosquito keeps its appointments.
+"""Appointments you never made.
 
-Remake entry, deliberately unlike the original: a new time
-(3:00 a.m. sharp), a new hiding place (under the bed), a new
-target (the left ankle), and a new joke -- the bite is an
-appointment the sleeper never made but the mosquito keeps
-anyway, punctual to the minute -- "sharp" does the comic
-work: this mosquito runs a calendar, and you are on it.
-The three coordinates the brief demands are each named and
-checked before assembly, and the whole line must fit in at
-most 100 characters.
+Remake entry: the mosquito is not a hunter, it is a calendar
+event. It arrives at 3:00 a.m. sharp -- punctual, not random --
+rises from under the bed, and keeps its standing appointment
+with your left ankle. The sleeper never booked any of this;
+the mosquito booked it for them, and it never cancels.
+
+The brief's three coordinates (time, room place, body part)
+are separate beats, each checked present before the single
+line is allowed out, and the line must fit 100 characters.
 """
 
 import os
@@ -16,28 +16,32 @@ import sys
 
 LIMIT = 100
 
-TIME = "3:00 a.m. sharp"
-BODY_PART = "your left ankle"
-ROOM_PLACE = "from under the bed"
-PUNCHLINE = "I keep appointments you never made."
+# The three coordinates the brief demands, plus the punchline.
+BEATS = (
+    "3:00 a.m. sharp",           # time: punctual, to the minute
+    "your left ankle",           # body part: the appointment site
+    "from under the bed",        # room place: where it waited
+    "I keep appointments you never made.",  # punchline
+)
 
 
 def build_line() -> str:
-    """Assemble time, body part, room place, and punchline."""
-    return f"{TIME}, {BODY_PART}, {ROOM_PLACE}: {PUNCHLINE}"
+    """Join the beats: time, ankle, hiding place, then the claim."""
+    time, ankle, hiding, claim = BEATS
+    return f"{time}, {ankle}, {hiding}: {claim}"
 
 
 def validate(text: str) -> str:
-    """Enforce the gate: one line, <=100 chars, all coordinates named."""
+    """Gate the line: one line, <=100 chars, every beat present."""
     if "\n" in text or "\r" in text:
         raise ValueError("one line only")
     if not 0 < len(text) <= LIMIT:
         raise ValueError(f"length {len(text)} outside 1..{LIMIT}")
     if "http" in text or "@" in text:
         raise ValueError("no links or handles")
-    for required in (TIME, BODY_PART, ROOM_PLACE):
-        if required not in text:
-            raise ValueError(f"missing required detail: {required}")
+    for beat in BEATS:
+        if beat not in text:
+            raise ValueError(f"missing beat: {beat}")
     return text
 
 
